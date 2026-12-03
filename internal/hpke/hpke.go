@@ -1,18 +1,16 @@
-// Package hpke implements the RFC 9180 HPKE key schedule for the
-// MLKEM768-X25519 + SHAKE256 ciphersuites used by draft-reddy-cose-jose-pqc-hybrid-hpke.
+// Package hpke implements the mode_base HPKE key schedule for the
+// MLKEM768-X25519 + SHAKE256 ciphersuites used by
+// draft-reddy-cose-jose-pqc-hybrid-hpke. SHAKE256 uses the one-stage schedule
+// from draft-ietf-hpke-hpke; the two-stage path follows RFC 9180.
 //
-// This is a hand-rolled implementation because Go stdlib crypto/hpke is
-// HKDF-only and cloudflare/circl's released hpke package is also HKDF-only.
-// The draft requires SHAKE256 as the HPKE KDF, which neither library supports
-// as of 2026-04.
+// Go's crypto/hpke provides SHAKE256 since Go 1.26. This package has not moved
+// to it.
 //
 // The key schedule is KDF-pluggable so tests can instantiate it with
 // HKDF-SHA256 and compare byte-for-byte against circl/hpke as a structural
 // cross-check. Production code uses the SHAKE256 variant.
 //
-// TODO(circl#553): https://github.com/cloudflare/circl/pull/553 adds
-// SHAKE256 KDF support to circl's HPKE. When it merges and lands in a
-// release, delete this package and use circl/hpke directly.
+// TODO: replace this package with crypto/hpke.
 package hpke
 
 import (

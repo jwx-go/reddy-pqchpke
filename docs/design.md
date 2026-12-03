@@ -1,5 +1,9 @@
 # Design Notes: reddy-pqchpke
 
+> **Replaced draft (noted 2026-12-03).** `draft-reddy-cose-jose-pqc-hybrid-hpke` has expired and
+> `draft-ietf-jose-hpke-pq-pqt` replaced it. This module keeps the revision -11 numbering. Sections 4 and 8 reflect
+> this; other sections describe the draft as it was when the module was written.
+
 This document records **why** this module is shaped the way it is. It
 exists so future agents modifying this code don't have to re-investigate
 the IETF draft chain from scratch. Read this before making any change to
@@ -96,14 +100,9 @@ Two alternatives were considered and rejected:
 
 ## 4. Why we still hand-roll the HPKE key schedule
 
-Go's `crypto/hpke` is **HKDF-only** (for the KDF) and **DHKEM-only** (for
-the KEM). It has no extension points for plugging in custom KDFs or
-custom KEMs. `draft-ietf-hpke-pq` §5 mandates **SHAKE256** as the HPKE
-KDF for PQ ciphersuites, and the KEM is X-Wing (not DHKEM). There is no
-supported way to use stdlib HPKE for this.
+Go's `crypto/hpke` provides SHAKE256 and `MLKEM768X25519` since Go 1.26. The module has not moved to it.
 
-Therefore `internal/hpke/` reimplements the RFC 9180 §5.1 HPKE key
-schedule:
+`internal/hpke/` implements the `mode_base` key schedule:
 
 - `LabeledExtract(salt, label, ikm)` on SHAKE256
 - `LabeledExpand(prk, label, info, L)` on SHAKE256
@@ -239,28 +238,21 @@ The HPKE KDF and AEAD suite IDs per ciphersuite:
 
 Full HPKE suite ID (per RFC 9180 §5.1): `"HPKE" || I2OSP(kem_id, 2) || I2OSP(kdf_id, 2) || I2OSP(aead_id, 2)`.
 
-## 8. Draft status warning — API instability
+## 8. Draft status warning — replaced draft
 
-**`draft-reddy-cose-jose-pqc-hybrid-hpke` is an individual submission,
-not a working-group document.** The JOSE WG's adopted PQ draft is
-`draft-ietf-jose-pqc-kem` (pure ML-KEM, no HPKE), which jwx main already
-implements. Hybrid HPKE for JOSE is still making its way through the
-process.
+**`draft-reddy-cose-jose-pqc-hybrid-hpke` is an expired individual submission.** The JOSE WG's PQ draft is
+`draft-ietf-jose-hpke-pq-pqt`.
 
-Consequences for this module:
+| Suite (SHAKE256, key encryption) | This module | WG draft -02 |
+|---|---|---|
+| MLKEM768-X25519, AES-256-GCM | `HPKE-10-KE` | `HPKE-9-KE` |
+| MLKEM768-X25519, ChaCha20-Poly1305 | `HPKE-11-KE` | not defined |
+| MLKEM1024-P384, AES-256-GCM | not implemented | `HPKE-10-KE` |
 
-- The alg strings `HPKE-10-KE` and `HPKE-11-KE` may be renumbered if the
-  draft is restructured before WG adoption.
-- The JOSE info bytes (`"JOSE-HPKE rcpt"` prefix) come from
-  `draft-ietf-jose-hpke-encrypt`, which *is* WG-adopted but not yet an
-  RFC, so those can also drift.
-- The draft may decide that only a subset of the 9 ciphersuites should
-  be registered, in which case ours might disappear.
+- NEVER renumber the identifiers in this module. Issued JWEs and saved JWKs depend on them.
+- The JOSE info bytes (`"JOSE-HPKE rcpt"` prefix) come from `draft-ietf-jose-hpke-encrypt`.
 
-The module name begins with `reddy-` as a deliberate signal. The README
-calls this out. Anyone considering "let's stabilize the API" should
-understand that **the upstream isn't stable yet**. Stabilize when the
-draft is adopted by the WG, not before.
+The module name begins with `reddy-` to mark which draft it follows.
 
 If you're reading this because a user reported their serialized JWE
 broke after a `go get -u`, the first thing to check is whether any of

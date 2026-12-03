@@ -8,10 +8,11 @@
 //   - HPKE-10-KE: X25519+ML-KEM-768, SHAKE256, AES-256-GCM
 //   - HPKE-11-KE: X25519+ML-KEM-768, SHAKE256, ChaCha20Poly1305
 //
-// The draft is an individual IETF submission, not a working group
-// document. Algorithm identifiers and wire formats may change without
-// notice as the draft evolves. This module has no API stability
-// guarantees of its own.
+// The draft is an individual IETF submission that has expired.
+// draft-ietf-jose-hpke-pq-pqt replaced it and numbers the algorithms
+// differently: it calls the X25519+ML-KEM-768, AES-256-GCM suite HPKE-9-KE,
+// uses HPKE-10-KE for ML-KEM-1024+P-384, and defines no HPKE-11-KE. This
+// package implements the old numbering only.
 //
 // To enable support, import the package for its side effects:
 //
@@ -30,14 +31,15 @@
 //
 // # Why a separate module
 //
-// Go's crypto/hpke only supports HKDF-based KDFs and DHKEM, while the
-// draft mandates a SHAKE256 KDF and a PQ/classical hybrid KEM. This
-// module therefore reimplements the RFC 9180 HPKE key schedule on top of
-// golang.org/x/crypto/sha3's SHAKE256. The hybrid KEM itself is X-Wing
-// (MLKEM768+X25519), imported from github.com/cloudflare/circl/kem/xwing
-// rather than hand-rolled: draft-irtf-cfrg-concrete-hybrid-kems §4.2
-// declares MLKEM768-X25519 identical to X-Wing.
+// This module implements the one-stage SHAKE256 HPKE key schedule from
+// draft-ietf-hpke-hpke and draft-ietf-hpke-pq on top of
+// golang.org/x/crypto/sha3. Go's crypto/hpke provides SHAKE256 and this KEM
+// since Go 1.26, but this module has not moved to it. The hybrid KEM itself is
+// X-Wing (MLKEM768+X25519), imported from
+// github.com/cloudflare/circl/kem/xwing:
+// draft-irtf-cfrg-concrete-hybrid-kems §4.2 declares MLKEM768-X25519
+// identical to X-Wing.
 //
-// Because the draft is pre-adoption, keeping this work in a separate
-// module prevents its churn from affecting jwx's main public API.
+// A separate module keeps the draft's algorithm names out of jwx's main public
+// API.
 package pqchpke
