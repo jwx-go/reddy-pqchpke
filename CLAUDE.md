@@ -7,8 +7,9 @@ This module (`github.com/jwx-go/reddy-pqchpke/v4`) implements a subset of
 specifically the X25519+ML-KEM-768 HPKE ciphersuites in key-encryption
 (`-KE`) mode.
 
-The draft is an individual submission, not WG-adopted. Treat all algorithm
-ids, KDF info bytes, and wire formats as subject to change until adoption.
+- Implements revision -11 numbering. Draft is expired, replaced by `draft-ietf-jose-hpke-pq-pqt`.
+- WG numbering differs: `HPKE-9-KE` = X25519 suite, `HPKE-10-KE` = ML-KEM-1024+P-384, no `HPKE-11-KE`.
+- NEVER renumber `HPKE-10-KE`/`HPKE-11-KE` here. Issued JWEs and saved JWKs depend on them.
 
 ## Architecture
 
@@ -28,7 +29,7 @@ Wrapper types `HybridPublicKey` / `HybridPrivateKey` implement
 
 | Package | Purpose |
 |---------|---------|
-| `internal/hpke` | Hand-rolled HPKE key schedule: RFC 9180 §5.1 `LabeledExtract` / `LabeledExpand` / `KeySchedule` on SHAKE256, KDF-pluggable for HKDF-SHA256 cross-testing |
+| `internal/hpke` | Hand-rolled HPKE key schedule: one-stage SHAKE256 schedule (`draft-ietf-hpke-hpke`) + RFC 9180 two-stage path, KDF-pluggable for HKDF-SHA256 cross-testing |
 | (root) | `HybridPublicKey` / `HybridPrivateKey`, `init()` registration, JWK import/export. X-Wing KEM is imported from `github.com/cloudflare/circl/kem/xwing` |
 
 ## Build / Test
@@ -50,12 +51,9 @@ doc is authoritative.
   draft-irtf-cfrg-concrete-hybrid-kems §4.2 declares MLKEM768-X25519
   "identical to X-Wing", so we use the named construction. circl is the
   same dep already used by the `jwx-go/x448` companion.
-- **Hand-rolled HPKE key schedule.** Stdlib `crypto/hpke` is HKDF-only;
-  circl's released HPKE is also HKDF-only. Draft-ietf-hpke-pq mandates
-  SHAKE256 as the HPKE KDF, so we reimplement RFC 9180 §5.1 on top of
-  `golang.org/x/crypto/sha3`. [cloudflare/circl#553](https://github.com/cloudflare/circl/pull/553)
-  is the upstream PR that will eventually let us drop this code — when
-  it merges, `internal/hpke/` becomes ~30 lines of glue around circl.
+- **Hand-rolled HPKE key schedule.** One-stage SHAKE256 on
+  `golang.org/x/crypto/sha3`. Go 1.26 `crypto/hpke` offers SHAKE256 +
+  MLKEM768X25519 → new code MUST use stdlib; this package not yet migrated.
 - **Encapsulated key wire format**: `ct_mlkem (1088) || ct_x25519 (32)`
   = 1120 bytes, defined by X-Wing §5.4.
 - **AKP JWK**: `pub = 1216 bytes` (ML-KEM first), `priv = 32 bytes` (the

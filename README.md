@@ -1,8 +1,10 @@
 # github.com/jwx-go/reddy-pqchpke/v4 [![Go Reference](https://pkg.go.dev/badge/github.com/jwx-go/reddy-pqchpke/v4.svg)](https://pkg.go.dev/github.com/jwx-go/reddy-pqchpke/v4)
 
-Hybrid post-quantum HPKE key encryption for [github.com/lestrrat-go/jwx/v4](https://github.com/lestrrat-go/jwx), implementing a subset of [draft-reddy-cose-jose-pqc-hybrid-hpke](https://datatracker.ietf.org/doc/draft-reddy-cose-jose-pqc-hybrid-hpke/).
+Hybrid post-quantum HPKE key encryption for [github.com/lestrrat-go/jwx/v4](https://github.com/lestrrat-go/jwx), implementing a subset of [draft-reddy-cose-jose-pqc-hybrid-hpke-11](https://datatracker.ietf.org/doc/draft-reddy-cose-jose-pqc-hybrid-hpke/11/).
 
-> **⚠ Experimental.** This module tracks an individual IETF submission that has **not been adopted by a working group**. Algorithm identifiers, KDF info bytes, and key encodings may change without notice as the draft evolves. Do not use this for interoperable production traffic yet.
+> **⚠ Experimental, replaced draft.** The draft this module implements has expired, and [draft-ietf-jose-hpke-pq-pqt](https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/) replaced it. Do not use this module for interoperable production traffic.
+>
+> The working group draft numbers the algorithms differently. It calls the X25519+ML-KEM-768, AES-256-GCM suite `HPKE-9-KE`, uses `HPKE-10-KE` for ML-KEM-1024+P-384, and defines no `HPKE-11-KE`. This module does not implement it.
 
 This is a companion module to `github.com/lestrrat-go/jwx/v4` and has no stability guarantees of its own. Its API may change without notice to track changes in `github.com/lestrrat-go/jwx/v4` and in the underlying draft.
 
@@ -42,8 +44,8 @@ Runtime: `github.com/cloudflare/circl` (for the X-Wing KEM via `circl/kem/xwing`
 
 Two reasons:
 
-1. **Draft stability.** `draft-reddy-cose-jose-pqc-hybrid-hpke` is an individual submission, not a working group document. The adopted JOSE PQ draft is `draft-ietf-jose-pqc-kem`, which jwx v4 implements in-tree. Keeping this experimental draft in a separate module prevents pre-adoption churn from affecting jwx's main API.
-2. **Hand-rolled HPKE key schedule.** Go's `crypto/hpke` only supports HKDF-based KDFs and DHKEM; `cloudflare/circl`'s released HPKE likewise only supports HKDF KDFs. The draft mandates SHAKE256 as the HPKE KDF, so this module implements the RFC 9180 §5.1 key schedule on top of SHAKE256 from scratch. [cloudflare/circl#553](https://github.com/cloudflare/circl/pull/553) tracks upstream SHAKE256 HPKE support; when it merges, we can drop the hand-rolled code.
+1. **Draft status.** `draft-reddy-cose-jose-pqc-hybrid-hpke` is an expired individual submission. A separate module keeps its algorithm names out of jwx's main API.
+2. **Hand-rolled HPKE key schedule.** This module implements the one-stage SHAKE256 key schedule from `draft-ietf-hpke-hpke` and `draft-ietf-hpke-pq` itself. Go's `crypto/hpke` provides SHAKE256 and this KEM since Go 1.26, but this module has not moved to it.
 
 # Installation
 
